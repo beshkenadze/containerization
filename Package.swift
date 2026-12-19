@@ -35,6 +35,7 @@ let package = Package(
         .library(name: "ContainerizationArchive", targets: ["ContainerizationArchive"]),
         .library(name: "VminitdCore", targets: ["VminitdCore", "Cgroup", "LCShim"]),
         .library(name: "CloudHypervisor", targets: ["CloudHypervisor"]),
+        .library(name: "ContainerizationTestSupport", targets: ["ContainerizationTestSupport"]),
         .executable(name: "cctl", targets: ["cctl"]),
     ],
     dependencies: [
@@ -159,7 +160,8 @@ let package = Package(
         .testTarget(
             name: "ContainerizationArchiveTests",
             dependencies: [
-                "ContainerizationArchive"
+                "ContainerizationArchive",
+                .product(name: "libzstd", package: "zstd"),
             ],
             resources: [
                 .copy("Resources/test.tar.zst")
@@ -275,6 +277,19 @@ let package = Package(
             ]
         ),
         .target(
+            name: "ContainerizationTestSupport",
+            dependencies: [
+                .product(name: "Logging", package: "swift-log"),
+                .product(name: "NIOCore", package: "swift-nio"),
+                .product(name: "NIOPosix", package: "swift-nio"),
+                "ContainerizationError",
+            ]
+        ),
+        .testTarget(
+            name: "ContainerizationTestSupportTests",
+            dependencies: ["ContainerizationTestSupport"]
+        ),
+        .target(
             name: "CShim"
         ),
         .target(
@@ -314,7 +329,8 @@ let package = Package(
                 .product(name: "SystemPackage", package: "swift-system"),
                 "LCShim",
             ],
-            path: "vminitd/Sources/Cgroup"
+            path: "vminitd/Sources/Cgroup",
+            swiftSettings: [.strictMemorySafety()]
         ),
         .target(
             name: "VminitdCore",
@@ -333,14 +349,16 @@ let package = Package(
                 "LCShim",
                 "Cgroup",
             ],
-            path: "vminitd/Sources/VminitdCore"
+            path: "vminitd/Sources/VminitdCore",
+            swiftSettings: [.strictMemorySafety()]
         ),
         .testTarget(
             name: "VminitdCoreTests",
             dependencies: [
                 "VminitdCore",
                 .product(name: "Logging", package: "swift-log"),
-            ]
+            ],
+            swiftSettings: [.strictMemorySafety()]
         ),
     ]
 )
@@ -353,7 +371,9 @@ package.targets.append(
             .product(name: "ArgumentParser", package: "swift-argument-parser"),
             .product(name: "NIOCore", package: "swift-nio"),
             .product(name: "NIOPosix", package: "swift-nio"),
+            .product(name: "GRPCCore", package: "grpc-swift-2"),
             "Containerization",
+            "ContainerizationTestSupport",
         ],
         path: "Sources/Integration"
     )

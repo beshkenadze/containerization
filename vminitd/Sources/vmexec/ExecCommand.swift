@@ -106,7 +106,7 @@ struct ExecCommand: ParsableCommand {
             // Wait for the grandparent to tell us that they acked our pid.
             var pidAckBuffer = [UInt8](repeating: 0, count: App.ackPid.count)
             let pidAckBytesRead = try pidAckBuffer.withUnsafeMutableBytes { buffer in
-                try ackPipe.read(into: buffer)
+                unsafe try ackPipe.read(into: buffer)
             }
             guard pidAckBytesRead > 0 else {
                 throw App.Failure(message: "read ack pipe")
@@ -127,13 +127,13 @@ struct ExecCommand: ParsableCommand {
                 var masterFD = pty.master
 
                 try withUnsafeBytes(of: &masterFD) { bytes in
-                    _ = try syncPipe.write(bytes)
+                    _ = unsafe try syncPipe.write(bytes)
                 }
 
                 // Wait for the grandparent to tell us that they acked our console.
                 var consoleAckBuffer = [UInt8](repeating: 0, count: App.ackConsole.count)
                 let consoleAckBytesRead = try consoleAckBuffer.withUnsafeMutableBytes { buffer in
-                    try ackPipe.read(into: buffer)
+                    unsafe try ackPipe.read(into: buffer)
                 }
                 guard consoleAckBytesRead > 0 else {
                     throw App.Failure(message: "read ack pipe")
@@ -177,7 +177,7 @@ struct ExecCommand: ParsableCommand {
             // Send our child's pid to our parent before we exit.
             var childPid = processID
             try withUnsafeBytes(of: &childPid) { bytes in
-                _ = try syncPipe.write(bytes)
+                _ = unsafe try syncPipe.write(bytes)
             }
         }
     }
